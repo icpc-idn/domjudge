@@ -72,7 +72,7 @@ Use the form below to change login.' %}
                         {% for u in auth_ipaddress_users %}
                             <button class="btn btn-lg btn-success w-100" type="submit"
                                     name="_username" value="{{ u.username }}">
-                                Log in as {{ u.username }}
+                                Log in as {{ u.getTeamName() }}
                             </button>
                         {% endfor %}
                     </form>
