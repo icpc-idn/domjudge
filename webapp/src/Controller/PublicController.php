@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -219,6 +220,7 @@ class PublicController extends BaseController
     #[Route(path: '/problems/{probId}/statement', name: 'public_problem_statement')]
     public function problemStatementAction(string $probId): StreamedResponse
     {
+        throw new AccessDeniedHttpException(sprintf('Problem statement is not available for public'));
         return $this->getBinaryFile($probId, function (
             string $probId,
             Contest $contest,
@@ -242,6 +244,7 @@ class PublicController extends BaseController
         if (!$contest || !$contest->getFreezeData()->started()) {
             throw new NotFoundHttpException('Contest problemset not found or not available');
         }
+        throw new AccessDeniedHttpException(sprintf('Problemset is not available for public'));
         return $contest->getContestProblemsetStreamedResponse();
     }
 
@@ -251,6 +254,7 @@ class PublicController extends BaseController
     #[Route(path: '/{probId}/attachment/{attachmentId<\d+>}', name: 'public_problem_attachment')]
     public function attachmentAction(string $probId, int $attachmentId): StreamedResponse
     {
+        throw new AccessDeniedHttpException(sprintf('Problem is not available for public'));
         return $this->getBinaryFile($probId, fn(
             string $probId,
             Contest $contest,
@@ -261,6 +265,7 @@ class PublicController extends BaseController
     #[Route(path: '/{probId}/samples.zip', name: 'public_problem_sample_zip')]
     public function sampleZipAction(string $probId): StreamedResponse
     {
+        throw new AccessDeniedHttpException(sprintf('Problemset is not available for public'));
         return $this->getBinaryFile($probId, function (string $probId, Contest $contest, ContestProblem $contestProblem) {
             return $this->dj->getSamplesZipStreamedResponse($contestProblem);
         });
